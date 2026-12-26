@@ -1,0 +1,92 @@
+{
+  "revision": "rev-1",
+  "nodes": [
+    {
+      "id": "n-host",
+      "public_id": "host-a",
+      "aliases": [],
+      "kind": "machine",
+      "state": "alive",
+      "reporter": "r-host",
+      "metadata": {}
+    },
+    {
+      "id": "n-vm",
+      "public_id": "vm-a",
+      "aliases": [],
+      "kind": "vm",
+      "state": "alive",
+      "reporter": null,
+      "metadata": {}
+    },
+    {
+      "id": "n-web",
+      "public_id": "host-a/app/web",
+      "aliases": [],
+      "kind": "container",
+      "state": "alive",
+      "reporter": null,
+      "metadata": {
+        "docker.image": "app/web:1"
+      }
+    },
+    {
+      "id": "n-native",
+      "public_id": "host-a/default/native",
+      "aliases": [],
+      "kind": "service",
+      "state": "alive",
+      "reporter": null,
+      "metadata": {
+        "designation": "app"
+      }
+    },
+    {
+      "id": "n-route",
+      "public_id": "app.example.test",
+      "aliases": [],
+      "kind": "route",
+      "state": "unknown",
+      "reporter": null,
+      "metadata": {
+        "access": "mfa"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "n-host",
+      "to": "n-vm",
+      "kind": "hosts",
+      "note": null
+    },
+    {
+      "from": "n-host",
+      "to": "n-web",
+      "kind": "hosts",
+      "note": null
+    },
+    {
+      "from": "n-host",
+      "to": "n-native",
+      "kind": "hosts",
+      "note": null
+    },
+    {
+      "from": "n-route",
+      "to": "n-web",
+      "kind": "route_destination",
+      "note": null
+    }
+  ],
+  "violations": [
+    {
+      "rule": "test.rule",
+      "severity": "warning",
+      "node": "n-web",
+      "key": null,
+      "value": null,
+      "candidates": []
+    }
+  ]
+}

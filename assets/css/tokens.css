@@ -1,0 +1,136 @@
+/* Shared design tokens for every dashboard view. Tokens are read both by CSS and
+   by the Cytoscape stylesheet, so a theme change stays in one place. */
+
+:root {
+  color-scheme: light;
+
+  --bg: #faf9f6;
+  --surface: #ffffff;
+  --surface-subtle: #f5f3ef;
+  --surface-hover: #fbfaf8;
+  --line: #e8e5df;
+  --line-strong: #d5d1c8;
+  --text: #141413;
+  --text-dim: #55534e;
+  --text-faint: #6e6b64;
+
+  --accent: #141413;
+  --accent-hover: #2d2c29;
+  --accent-ink: #ffffff;
+  --focus: #2f6fed;
+  --focus-ring: rgba(47, 111, 237, 0.22);
+  --selection: #141413;
+
+  --ok: #18794e;
+  --ok-bg: #e9f6ef;
+  --bad: #c4302b;
+  --bad-bg: #fdeeed;
+  --warn: #8a5a00;
+  --warn-bg: #fdf4e3;
+  --idle: #77736b;
+  --idle-bg: #f1efea;
+  --ann: #9a5b00;
+  --blast: #6d3bd1;
+  --blast-bg: #f2ecff;
+
+  --kind-machine: #8a5a14;
+  --kind-machine-bg: #f7efe0;
+  --kind-vm: #0f6f66;
+  --kind-vm-bg: #e6f4f2;
+  --kind-container: #475569;
+  --kind-container-bg: #ffffff;
+  --kind-service: #3451b2;
+  --kind-service-bg: #eef2ff;
+  --kind-route: #6b3fa0;
+  --kind-route-bg: #f5effc;
+  --kind-device: #2f6f3e;
+  --kind-device-bg: #eaf5ec;
+  --kind-network: #0e7490;
+  --kind-network-bg: #e6f6fa;
+
+  --edge: #bcb8ae;
+  --edge-faint: #d6d3cc;
+  --lane-bg: #f6f4ef;
+  --lane-border: #e2ded5;
+
+  --mesh: #0f6f66;
+  --native: #3451b2;
+  --mfa: #8a5a00;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  --shadow-soft: 0 1px 2px rgba(20, 20, 19, 0.04), 0 8px 24px rgba(20, 20, 19, 0.05);
+  --shadow-pop: 0 2px 6px rgba(20, 20, 19, 0.06), 0 14px 34px rgba(20, 20, 19, 0.08);
+
+  --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+
+  --header-height: 60px;
+  --canvas-min-height: 420px;
+}
+
+/* System dark palette: override only colors and shadows so layout stays shared. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+
+    --bg: #111110;
+    --surface: #1a1917;
+    --surface-subtle: #23211e;
+    --surface-hover: #201e1b;
+    --line: #2d2b27;
+    --line-strong: #45413a;
+    --text: #f2f0ea;
+    --text-dim: #bdb8ad;
+    --text-faint: #928d82;
+
+    --accent: #f2f0ea;
+    --accent-hover: #ffffff;
+    --accent-ink: #141413;
+    --focus: #7aa7ff;
+    --focus-ring: rgba(122, 167, 255, 0.3);
+    --selection: #f2f0ea;
+
+    --ok: #5fcb93;
+    --ok-bg: #152b20;
+    --bad: #f2837a;
+    --bad-bg: #331919;
+    --warn: #e0b25f;
+    --warn-bg: #2f2515;
+    --idle: #9b968c;
+    --idle-bg: #24221f;
+    --ann: #e5ac5e;
+    --blast: #b69cfa;
+    --blast-bg: #251d3a;
+
+    --kind-machine: #d8a14c;
+    --kind-machine-bg: #2b2114;
+    --kind-vm: #5ac8bc;
+    --kind-vm-bg: #122927;
+    --kind-container: #9aa8bb;
+    --kind-container-bg: #1a1917;
+    --kind-service: #93abff;
+    --kind-service-bg: #1b2037;
+    --kind-route: #c6a2f5;
+    --kind-route-bg: #271d34;
+    --kind-device: #70d090;
+    --kind-device-bg: #16271c;
+    --kind-network: #5fc8df;
+    --kind-network-bg: #11262d;
+
+    --edge: #9a9386;
+    --edge-faint: #8f887c;
+    --lane-bg: #161513;
+    --lane-border: #2d2a25;
+
+    --mesh: #5ac8bc;
+    --native: #93abff;
+    --mfa: #d8a14c;
+
+    --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.35);
+    --shadow-pop: 0 2px 6px rgba(0, 0, 0, 0.4), 0 14px 34px rgba(0, 0, 0, 0.45);
+  }
+}

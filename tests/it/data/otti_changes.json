@@ -1,0 +1,21 @@
+[
+  {
+    "id": "chg-1",
+    "intent": "update web",
+    "actor": "agent",
+    "state": "open",
+    "touches": [
+      {
+        "text": "web",
+        "node": "n-web"
+      }
+    ],
+    "owner_token_id": "tok-owner",
+    "opened_at": "2026-12-19T00:00:00Z",
+    "expires_at": "2026-12-19T01:00:00Z",
+    "lease_seconds": 3600,
+    "closed_at": null,
+    "override_reason": null,
+    "overrides": []
+  }
+]
