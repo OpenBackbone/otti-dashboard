@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Otti Dashboard</title>
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/status.css">
+<link rel="stylesheet" href="/css/graph.css">
+<script src="/vendor/cytoscape.min.js"></script>
+</head>
+<body>
+<header>
+  <h1>Otti Dashboard</h1>
+  <nav id="views" class="pill-group" aria-label="Dashboard views">
+    <button type="button" data-view="status" class="active" title="Live status: hosts → containers → services">Status</button>
+    <button type="button" data-view="layers" title="Machine → VM → container / service">Layers</button>
+    <button type="button" data-view="services" title="Service dependencies">Services</button>
+    <button type="button" data-view="containers" title="Container dependencies">Containers</button>
+    <button type="button" data-view="ingress" title="Public routes">Ingress</button>
+    <button type="button" data-view="network" title="Hosts on LAN / overlay / internet">Network</button>
+  </nav>
+  <span id="summary" class="summary" aria-live="polite"></span>
+  <div class="header-tools">
+    <label class="toggle" id="agents-toggle" hidden><input type="checkbox" id="show-agents"> agents</label>
+    <div class="search-wrap">
+      <input id="search" type="search" placeholder="Search  /" autocomplete="off" spellcheck="false" aria-label="Search">
+      <span id="search-count" aria-live="polite"></span>
+    </div>
+    <span id="meta"></span>
+  </div>
+</header>
+<div id="banner" hidden></div>
+
+<section id="status-view">
+  <div class="status-bar">
+    <div class="filters pill-group" role="group" aria-label="Filter services">
+      <button type="button" data-filter="all" class="active">All</button>
+      <button type="button" data-filter="public">Public</button>
+      <button type="button" data-filter="mesh">Mesh</button>
+      <button type="button" data-filter="lan">LAN</button>
+      <button type="button" data-filter="issues">Issues</button>
+    </div>
+    <span class="layers-hint">L1 machine › L2 VM › L3 container › native service</span>
+    <button id="refresh" class="icon-btn" type="button" title="Refresh now" aria-label="Refresh now">↻</button>
+  </div>
+  <div id="warnings" class="warnings" hidden></div>
+  <section id="attention" class="attention" hidden>
+    <h2>Needs attention</h2>
+    <div class="grid"></div>
+  </section>
+  <div id="groups"><p class="empty">Loading…</p></div>
+  <div class="foot">
+    <span>Graph and changes from Otti; live state from Prometheus and blackbox probes.</span>
+    <span id="updated"></span>
+  </div>
+</section>
+
+<main id="graph-view" hidden>
+  <div class="canvas-wrap">
+    <div class="canvas-head">
+      <div>
+        <h2 id="graph-title">Layers</h2>
+        <p id="graph-subtitle"></p>
+      </div>
+      <span class="canvas-hint">Scroll to zoom · drag to pan · click a node · / to search</span>
+    </div>
+    <div id="cy" role="img" aria-label="Interactive infrastructure graph"></div>
+    <div class="zoom-controls pill-group" role="group" aria-label="Zoom controls">
+      <button type="button" id="zoom-out" title="Zoom out" aria-label="Zoom out">−</button>
+      <span class="zoom-level" id="zoom-level" aria-live="polite">100%</span>
+      <button type="button" id="zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
+      <button type="button" class="zoom-fit" id="zoom-fit" title="Fit the whole graph" aria-label="Fit the whole graph">Fit</button>
+      <button type="button" class="zoom-fit" id="zoom-width" title="Fit the graph to the canvas width" aria-label="Fit to width">Width</button>
+    </div>
+  </div>
+  <aside class="side-panel">
+    <section id="details" aria-live="polite">
+      <div class="details-empty">
+        <h3>Select a node</h3>
+        <p class="hint">Click any card in the graph to see its host chain, dependencies, open changes and blast radius.</p>
+      </div>
+    </section>
+    <section class="changes-panel">
+      <h2 class="panel-title">Open changes <span class="panel-count" id="changes-count">0</span></h2>
+      <div id="changes"><p class="dim">No open changes.</p></div>
+    </section>
+  </aside>
+</main>
+
+<footer id="legend" hidden aria-label="Graph legend">
+  <div class="legend-group">
+    <span class="legend-title">Kinds</span>
+    <span class="legend-item"><i class="swatch kind-machine"></i>machine</span>
+    <span class="legend-item"><i class="swatch kind-vm"></i>vm</span>
+    <span class="legend-item"><i class="swatch kind-container"></i>container</span>
+    <span class="legend-item"><i class="swatch kind-service"></i>service</span>
+    <span class="legend-item"><i class="swatch kind-route"></i>route</span>
+    <span class="legend-item"><i class="swatch kind-device"></i>device</span>
+    <span class="legend-item"><i class="swatch kind-network"></i>network</span>
+  </div>
+  <div class="legend-group">
+    <span class="legend-title">State</span>
+    <span class="legend-item"><i class="swatch state-up"></i>live up</span>
+    <span class="legend-item"><i class="swatch state-issue"></i>live issue</span>
+    <span class="legend-item"><i class="swatch state-stale"></i>stale</span>
+    <span class="legend-item"><i class="swatch state-ann"></i>open change</span>
+    <span class="legend-item"><i class="swatch state-blast"></i>blast radius</span>
+    <span class="legend-item"><i class="swatch state-select"></i>selected</span>
+  </div>
+  <div class="legend-group">
+    <span class="legend-title">Edges</span>
+    <span class="legend-item"><i class="edge-swatch arrow"></i>depends on / routes to</span>
+    <span class="legend-item"><i class="edge-swatch dashed"></i>starts after</span>
+    <span class="legend-item"><i class="edge-swatch dotted"></i>via</span>
+    <span class="legend-item"><i class="edge-swatch faint"></i>runs on / member of</span>
+    <span class="legend-item"><i class="edge-swatch blast arrow"></i>blast path</span>
+  </div>
+</footer>
+
+<template id="tile-template">
+  <article class="tile">
+    <div class="tile-head">
+      <span class="dot" aria-hidden="true"></span>
+      <h3></h3>
+      <span class="badges"></span>
+      <span class="state"></span>
+    </div>
+    <div class="chips"></div>
+    <p class="sub"></p>
+    <div class="actions"></div>
+  </article>
+</template>
+
+<script type="module" src="/js/main.js"></script>
+</body>
+</html>
