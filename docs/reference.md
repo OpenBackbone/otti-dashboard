@@ -8,6 +8,11 @@ and no write path. Graph and changes come from `otti-server` over HTTP with a
 read-scoped bearer token; live container and probe state come from Prometheus
 and its blackbox exporter.
 
+It ships as the container image `ghcr.io/openbackbone/otti-dashboard` for
+`linux/amd64` and `linux/arm64`. Run it standalone with the `compose.yaml`
+below, or add it as a workload overlay in
+[otti-platform](https://github.com/OpenBackbone/otti-platform).
+
 ```text
              Otti server                         Prometheus + blackbox
      GET /v1/graph, /v1/changes (ETag)                 GET /api/v1/query
