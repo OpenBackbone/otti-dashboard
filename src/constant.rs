@@ -148,9 +148,9 @@ otti-dashboard: read-only Otti Dashboard backed by Otti and Prometheus.
 USAGE
   otti-dashboard serve
       Run the read-only web server. Env: DASHBOARD_LISTEN (0.0.0.0:8099),
-      DASHBOARD_OTTI_URL, DASHBOARD_OTTI_READ_TOKEN (required in the
-      deployment), DASHBOARD_PROMETHEUS_URL (required),
-      DASHBOARD_GRAFANA_URL (required), DASHBOARD_REFRESH_SECONDS (15),
+      DASHBOARD_OTTI_URL (required), DASHBOARD_OTTI_READ_TOKEN (required),
+      DASHBOARD_PROMETHEUS_URL (required), DASHBOARD_GRAFANA_URL (required),
+      DASHBOARD_REFRESH_SECONDS (15),
       DASHBOARD_GRAFANA_DASHBOARD (homelab-container).
   otti-dashboard healthcheck [path]
       GET http://127.0.0.1:<port><path> (default /healthz; container healthcheck).

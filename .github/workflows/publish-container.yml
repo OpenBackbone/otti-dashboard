@@ -43,8 +43,6 @@ jobs:
             if [[ "$version" != *-* ]]; then
               tags="${tags},${IMAGE}:latest"
             fi
-          elif [[ "${GITHUB_REF}" == "refs/heads/main" ]]; then
-            tags="${tags},${IMAGE}:latest"
           fi
           echo "tags=${tags}" >> "$GITHUB_OUTPUT"
 

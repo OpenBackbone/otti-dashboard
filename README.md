@@ -81,12 +81,12 @@ Escape clears it. All static assets are embedded via `STATIC_ASSETS` in
 | `DASHBOARD_PROMETHEUS_URL` | required | Prometheus base URL |
 | `DASHBOARD_REFRESH_SECONDS` | `15` | Otti and observability refresh interval |
 | `DASHBOARD_GRAFANA_URL` | required | Grafana base for container dashboard links |
-| `DASHBOARD_GRAFANA_DASHBOARD` | `homelab-container` | Grafana dashboard UID |
+| `DASHBOARD_GRAFANA_DASHBOARD` | `homelab-container` | Grafana dashboard UID (matches the `observability` blueprint default) |
 
-In the deployment, the host-only `.env` defines `DASHBOARD_OTTI_URL`,
-`DASHBOARD_OTTI_READ_TOKEN`, `DASHBOARD_PROMETHEUS_URL` and
-`DASHBOARD_GRAFANA_URL`, which Compose passes into the container. Never
-commit token values. Tokens are never logged or included in errors.
+Pass `DASHBOARD_OTTI_READ_TOKEN` from a host-only `.env` file (mode `0600`)
+rather than committing secrets — see the
+[`otti-platform` blueprint](https://github.com/OpenBackbone/otti-platform/tree/main/platform/blueprints/otti-dashboard)
+for a complete Compose example. Tokens are never logged or included in errors.
 
 The Otti client (`src/otti/mod.rs`) uses a reqwest client with `no_proxy`, an
 8-second timeout, `Authorization: Bearer <token>`, and conditional `GET`s with
@@ -184,8 +184,7 @@ discovery and add an `observability_error` plus warning; `/healthz` and
 | `GET /healthz` | `ok` whenever the process is serving, even during upstream failures |
 | `GET /readyz` | `200 ok` only after initial graph + changes fetch and with no current graph/changes error; `503` before or on error |
 
-The old `/api/annotations*` and `/api/model` endpoints are removed. There is no
-write endpoint.
+There is no write endpoint.
 
 ## Failure behavior
 
@@ -209,7 +208,8 @@ otti-dashboard healthcheck            # GET /healthz
 otti-dashboard healthcheck /readyz    # GET /readyz
 ```
 
-The container healthcheck runs both paths.
+The [`otti-platform` blueprint](https://github.com/OpenBackbone/otti-platform/tree/main/platform/blueprints/otti-dashboard)
+Compose healthcheck runs both paths.
 
 ## Build and test
 
