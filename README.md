@@ -6,7 +6,7 @@ the live Otti graph (nodes, edges, liveness, metadata), open coordination
 **changes**, transitive **blast radius**, and live container/probe **status**.
 
 - Container image: `ghcr.io/openbackbone/otti-dashboard` (`linux/amd64`, `linux/arm64`)
-- Platform blueprint: [`OpenBackbone/otti-platform`](https://github.com/OpenBackbone/otti-platform) (`platform/blueprints/otti-dashboard`)
+- Homelab stack: [`OpenBackbone/otti-platform`](https://github.com/OpenBackbone/otti-platform) (add as a workload overlay or run standalone with Docker Compose below)
 
 The dashboard is a client only. It has no Docker socket, no control network
 and no write path. Graph and changes come from `otti-server` over HTTP with a
@@ -84,9 +84,35 @@ Escape clears it. All static assets are embedded via `STATIC_ASSETS` in
 | `DASHBOARD_GRAFANA_DASHBOARD` | `homelab-container` | Grafana dashboard UID (matches the `observability` blueprint default) |
 
 Pass `DASHBOARD_OTTI_READ_TOKEN` from a host-only `.env` file (mode `0600`)
-rather than committing secrets — see the
-[`otti-platform` blueprint](https://github.com/OpenBackbone/otti-platform/tree/main/platform/blueprints/otti-dashboard)
-for a complete Compose example. Tokens are never logged or included in errors.
+rather than committing secrets. Mint a read-scoped token from `otti-server`
+using `POST /v1/tokens` with `{"scope":"read"}` and your server's admin token
+(see [Otti API guide](https://github.com/OpenBackbone/otti/blob/main/docs/api.md)).
+Tokens are never logged or included in errors.
+
+Example `compose.yaml` (pin a release or `sha-<commit>` image tag):
+
+```yaml
+services:
+  otti-dashboard:
+    image: ghcr.io/openbackbone/otti-dashboard:<tag>
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8099:8099"
+    env_file:
+      - .env
+    environment:
+      DASHBOARD_LISTEN: "0.0.0.0:8099"
+      DASHBOARD_OTTI_URL: "http://<otti-server-host>:8787"
+      DASHBOARD_PROMETHEUS_URL: "http://<prometheus-host>:9090"
+      DASHBOARD_GRAFANA_URL: "https://grafana.example.com"
+      RUST_LOG: info
+    healthcheck:
+      test: ["CMD-SHELL", "/usr/local/bin/otti-dashboard healthcheck /healthz && /usr/local/bin/otti-dashboard healthcheck /readyz"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 30s
+```
 
 The Otti client (`src/otti/mod.rs`) uses a reqwest client with `no_proxy`, an
 8-second timeout, `Authorization: Bearer <token>`, and conditional `GET`s with
@@ -208,8 +234,7 @@ otti-dashboard healthcheck            # GET /healthz
 otti-dashboard healthcheck /readyz    # GET /readyz
 ```
 
-The [`otti-platform` blueprint](https://github.com/OpenBackbone/otti-platform/tree/main/platform/blueprints/otti-dashboard)
-Compose healthcheck runs both paths.
+The `compose.yaml` example above runs both checks in its Docker healthcheck.
 
 ## Build and test
 
