@@ -32,14 +32,15 @@ flowchart LR
 
 ## Get started
 
-1. Use any coding agent that supports skills.
-2. Install the Otti skill:
+Copy this prompt into your coding agent:
 
-   ```sh
-   npx skills add OpenBackbone/otti
-   ```
-
-3. Ask your agent: *"Deploy Otti Dashboard next to my Otti server."*
+```text
+Deploy Otti Dashboard next to my Otti server. First install the Otti
+skill with `npx skills add OpenBackbone/otti`, then follow the reference:
+https://github.com/OpenBackbone/otti-dashboard/blob/main/docs/reference.md
+Use a read-only Otti token kept out of git, and ask me before installing
+anything or opening a port.
+```
 
 The dashboard ships as a container image. It also needs Prometheus and Grafana,
 which the [otti-platform](https://github.com/OpenBackbone/otti-platform)
