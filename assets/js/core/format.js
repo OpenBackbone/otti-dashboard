@@ -14,18 +14,35 @@ const SECONDS_PER_DAY = SECONDS_PER_HOUR * 24;
 const SHORT_AGO_SECONDS = 90;
 const MEDIUM_AGO_SECONDS = SECONDS_PER_HOUR * 1.5;
 const LONG_AGO_SECONDS = SECONDS_PER_DAY * 1.5;
+const MILLISECONDS_PER_SECOND = 1000;
+const UNKNOWN_TIME = "?";
+const AGO_SUFFIX = " ago";
+const IN_PREFIX = "in ";
 
 export function shortenText(value, maxLength = SHORT_TEXT_MAX) {
   return value && value.length > maxLength ? `${value.slice(0, maxLength - 1)}…` : value;
 }
 
+/** Says how long ago a past timestamp was, e.g. "5m ago". */
 export function formatAgo(timestamp, now = Date.now()) {
-  if (!timestamp) return "?";
-  const seconds = (now - new Date(timestamp).getTime()) / 1000;
-  if (seconds < SHORT_AGO_SECONDS) return `${Math.max(0, Math.round(seconds))}s ago`;
-  if (seconds < MEDIUM_AGO_SECONDS) return `${Math.round(seconds / SECONDS_PER_MINUTE)}m ago`;
-  if (seconds < LONG_AGO_SECONDS) return `${Math.round(seconds / SECONDS_PER_HOUR)}h ago`;
-  return `${Math.round(seconds / SECONDS_PER_DAY)}d ago`;
+  if (!timestamp) return UNKNOWN_TIME;
+  const seconds = (now - new Date(timestamp).getTime()) / MILLISECONDS_PER_SECOND;
+  return `${formatDuration(seconds)}${AGO_SUFFIX}`;
+}
+
+/** Says how far off a future timestamp is, e.g. "in 59m", or how long ago it passed. */
+export function formatUntil(timestamp, now = Date.now()) {
+  if (!timestamp) return UNKNOWN_TIME;
+  const seconds = (new Date(timestamp).getTime() - now) / MILLISECONDS_PER_SECOND;
+  if (seconds < 0) return formatAgo(timestamp, now);
+  return `${IN_PREFIX}${formatDuration(seconds)}`;
+}
+
+function formatDuration(seconds) {
+  if (seconds < SHORT_AGO_SECONDS) return `${Math.max(0, Math.round(seconds))}s`;
+  if (seconds < MEDIUM_AGO_SECONDS) return `${Math.round(seconds / SECONDS_PER_MINUTE)}m`;
+  if (seconds < LONG_AGO_SECONDS) return `${Math.round(seconds / SECONDS_PER_HOUR)}h`;
+  return `${Math.round(seconds / SECONDS_PER_DAY)}d`;
 }
 
 export function stripScheme(value) {

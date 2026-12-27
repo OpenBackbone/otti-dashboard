@@ -12,7 +12,7 @@ import {
 } from "../core/constants.js";
 import { escapeHtml } from "../core/dom.js";
 import {
-  formatAgo,
+  formatUntil,
   getBlastKey,
   getChangeInternalIds,
   getEdgeFrom,
@@ -68,7 +68,7 @@ export function renderChangeCard(change) {
   return `<article class="${classes.join(" ")}" data-nodes="${escapeHtml(JSON.stringify(internalIds))}" tabindex="0" role="button">
     <div class="sum">${escapeHtml(change.intent || change.summary || "Open change")}</div>
     <div class="sub">${escapeHtml(change.state || "")} · ${escapeHtml(change.actor || "unknown")} · ${escapeHtml(nodes.join(", ") || "no touches")}</div>
-    <div class="sub">expires ${escapeHtml(formatAgo(change.expires_at))} · <code>${escapeHtml(change.id || "")}</code></div>
+    <div class="sub">expires ${escapeHtml(formatUntil(change.expires_at))} · <code>${escapeHtml(change.id || "")}</code></div>
   </article>`;
 }
 
