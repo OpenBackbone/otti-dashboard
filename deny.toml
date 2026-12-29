@@ -1,0 +1,36 @@
+# cargo-deny policy: https://embarkstudios.github.io/cargo-deny/
+
+[advisories]
+# Every RustSec advisory fails the check, including unmaintained and yanked crates.
+yanked = "deny"
+ignore = [
+    # chrono is marked unmaintained (RUSTSEC-2026-0543); tracked for migration to time/jiff.
+    "RUSTSEC-2026-0543",
+]
+
+[licenses]
+# Permissive licences compatible with Apache-2.0. Add one only with the crate
+# that needs it, and name that crate in the PR.
+# BSD-3-Clause: subtle (via ring / rustls).
+# CDLA-Permissive-2.0: webpki-roots (via reqwest rustls verifier).
+# ISC: ring, rustls-webpki, untrusted (via reqwest rustls verifier).
+# Unicode-3.0: icu_* and unicode-ident (via url/idna and proc macros).
+allow = [
+    "Apache-2.0",
+    "BSD-3-Clause",
+    "CDLA-Permissive-2.0",
+    "ISC",
+    "MIT",
+    "Unicode-3.0",
+]
+confidence-threshold = 0.9
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

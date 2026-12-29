@@ -15,34 +15,36 @@ concurrency:
 env:
   CARGO_TERM_COLOR: always
   RUSTFLAGS: -D warnings
+  RUSTDOCFLAGS: -D warnings
 
-# Actions are pinned to commit SHAs; the comment names the release.
+# Reusable workflows and actions are pinned to commit SHAs.
 jobs:
-  fmt:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: cargo fmt --all --check
+  rust:
+    uses: OpenBackbone/.github/.github/workflows/rust-ci.yml@60664506019a59b2e1cc246a83e255402e6aaa90
 
-  clippy:
+  ui-smoke:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-      - run: cargo clippy --all-targets --locked
-
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-      - run: cargo test --locked
+      - name: Build dashboard binary
+        run: cargo build --locked
+      - name: Install Playwright Chromium
+        run: |
+          npm install --no-save --prefix /tmp/playwright-smoke playwright@1.52.0
+          /tmp/playwright-smoke/node_modules/.bin/playwright install --with-deps chromium
+      - name: Run headless UI smoke test
+        env:
+          PLAYWRIGHT_MODULE: /tmp/playwright-smoke/node_modules/playwright
+        run: node tests/ui/smoke.mjs
 
   # Single check for branch protection so adding or renaming jobs above
   # never requires a repository settings change.
   ci:
     if: always()
-    needs: [fmt, clippy, test]
+    needs: [rust, ui-smoke]
     runs-on: ubuntu-latest
     steps:
       - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped')
