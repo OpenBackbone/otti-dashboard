@@ -272,8 +272,10 @@ fn get_single_etag_header<'a>(
 fn decode_strong_etag(value: &HeaderValue, path: &str) -> Result<String> {
     let raw = std::str::from_utf8(value.as_bytes())
         .map(str::trim)
-        .map_err(|_| {
-            anyhow!("{ERROR_OTTI_RESPONSE_PREFIX}{path}{ERROR_RESPONSE_NOT_STRONG_ETAG_SUFFIX}")
+        .map_err(|error| {
+            anyhow!(
+                "{ERROR_OTTI_RESPONSE_PREFIX}{path}{ERROR_RESPONSE_NOT_STRONG_ETAG_SUFFIX}: {error}"
+            )
         })?;
     validate_strong_etag(raw, path)
 }
