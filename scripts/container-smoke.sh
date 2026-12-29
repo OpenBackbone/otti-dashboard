@@ -9,6 +9,8 @@ docker run --rm "$image" --help >/dev/null
 container_id="$(docker run -d \
   -e DASHBOARD_OTTI_URL=http://127.0.0.1:18080 \
   -e DASHBOARD_OTTI_READ_TOKEN=smoke-read-token \
+  -e DASHBOARD_PROMETHEUS_URL=http://127.0.0.1:19090 \
+  -e DASHBOARD_GRAFANA_URL=http://127.0.0.1:13000 \
   -e DASHBOARD_LISTEN=127.0.0.1:8099 \
   "$image" serve)"
 cleanup() {

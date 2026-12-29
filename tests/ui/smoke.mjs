@@ -29,6 +29,10 @@ const PROMETHEUS_QUERY_PATH = "/api/v1/query";
 const HEALTHZ_PATH = "/healthz";
 const MOCK_READ_TOKEN = "ui-smoke-read-token";
 const MOCK_ETAG = '"rev-1"';
+const HTTP_STATUS_OK = 200;
+const HTTP_STATUS_NOT_FOUND = 404;
+const HEADER_CONTENT_TYPE = "content-type";
+const HEADER_ETAG = "etag";
 const CONTENT_TYPE_JSON = "application/json";
 const EXPECTED_HOST_TEXT = "host-a";
 const READY_TIMEOUT_MS = 15_000;
@@ -74,21 +78,29 @@ function startMockBackends() {
   const server = http.createServer((request, response) => {
     const pathname = new URL(request.url ?? "/", `http://${LOOPBACK_HOST}`).pathname;
     if (pathname === OTTI_GRAPH_PATH) {
-      response.writeHead(200, { "content-type": CONTENT_TYPE_JSON, etag: MOCK_ETAG });
+      response.writeHead(HTTP_STATUS_OK, {
+        [HEADER_CONTENT_TYPE]: CONTENT_TYPE_JSON,
+        [HEADER_ETAG]: MOCK_ETAG,
+      });
       response.end(graphBody);
       return;
     }
     if (pathname === OTTI_CHANGES_PATH) {
-      response.writeHead(200, { "content-type": CONTENT_TYPE_JSON, etag: MOCK_ETAG });
+      response.writeHead(HTTP_STATUS_OK, {
+        [HEADER_CONTENT_TYPE]: CONTENT_TYPE_JSON,
+        [HEADER_ETAG]: MOCK_ETAG,
+      });
       response.end(changesBody);
       return;
     }
     if (pathname === PROMETHEUS_QUERY_PATH) {
-      response.writeHead(200, { "content-type": CONTENT_TYPE_JSON });
+      response.writeHead(HTTP_STATUS_OK, {
+        [HEADER_CONTENT_TYPE]: CONTENT_TYPE_JSON,
+      });
       response.end(prometheusBody);
       return;
     }
-    response.writeHead(404);
+    response.writeHead(HTTP_STATUS_NOT_FOUND);
     response.end();
   });
 
@@ -175,28 +187,31 @@ async function runSmoke() {
   assert.ok(fs.existsSync(binaryPath), `missing dashboard binary at ${binaryPath}`);
 
   const { server, baseUrl: mockUrl } = await startMockBackends();
-  const listenPort = await allocateLoopbackPort();
-  const dashboardUrl = `http://${LOOPBACK_HOST}:${listenPort}`;
-
-  const child = spawn(binaryPath, ["serve"], {
-    env: {
-      ...process.env,
-      DASHBOARD_LISTEN: `${LOOPBACK_HOST}:${listenPort}`,
-      DASHBOARD_OTTI_URL: mockUrl,
-      DASHBOARD_OTTI_READ_TOKEN: MOCK_READ_TOKEN,
-      DASHBOARD_PROMETHEUS_URL: mockUrl,
-    },
-    stdio: ["ignore", "pipe", "pipe"],
-  });
-
+  let child = null;
+  let browser = null;
   let stderrLog = "";
-  child.stderr.on("data", (chunk) => {
-    stderrLog += chunk.toString();
-  });
 
-  const browser = await chromium.launch();
   try {
+    const listenPort = await allocateLoopbackPort();
+    const dashboardUrl = `http://${LOOPBACK_HOST}:${listenPort}`;
+
+    child = spawn(binaryPath, ["serve"], {
+      env: {
+        ...process.env,
+        DASHBOARD_LISTEN: `${LOOPBACK_HOST}:${listenPort}`,
+        DASHBOARD_OTTI_URL: mockUrl,
+        DASHBOARD_OTTI_READ_TOKEN: MOCK_READ_TOKEN,
+        DASHBOARD_PROMETHEUS_URL: mockUrl,
+        DASHBOARD_GRAFANA_URL: mockUrl,
+      },
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    child.stderr.on("data", (chunk) => {
+      stderrLog += chunk.toString();
+    });
+
     await waitForHealth(dashboardUrl);
+    browser = await chromium.launch();
     for (const colorScheme of COLOR_SCHEMES) {
       await verifyDashboardScheme(browser, dashboardUrl, colorScheme);
     }
@@ -205,8 +220,12 @@ async function runSmoke() {
     console.error("otti-dashboard stderr:\n", stderrLog);
     throw error;
   } finally {
-    await browser.close();
-    child.kill("SIGTERM");
+    if (browser) {
+      await browser.close().catch(() => {});
+    }
+    if (child && !child.killed) {
+      child.kill("SIGTERM");
+    }
     await new Promise((resolve) => server.close(() => resolve()));
   }
 }

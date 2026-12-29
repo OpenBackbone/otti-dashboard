@@ -33,7 +33,7 @@ jobs:
         run: cargo build --locked
       - name: Install Playwright Chromium
         run: |
-          npm install --no-save --prefix /tmp/playwright-smoke playwright@1.52.0
+          npm install --no-save --prefix /tmp/playwright-smoke playwright@1.66.1
           /tmp/playwright-smoke/node_modules/.bin/playwright install --with-deps chromium
       - name: Run headless UI smoke test
         env:
