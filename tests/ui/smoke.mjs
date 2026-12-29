@@ -26,7 +26,9 @@ const LOOPBACK_HOST = "127.0.0.1";
 const OTTI_GRAPH_PATH = "/v1/graph";
 const OTTI_CHANGES_PATH = "/v1/changes";
 const PROMETHEUS_QUERY_PATH = "/api/v1/query";
-const HEALTHZ_PATH = "/healthz";
+const READYZ_PATH = "/readyz";
+const API_STATUS_PATH = "/api/status";
+const FAST_REFRESH_SECONDS = "1";
 const MOCK_READ_TOKEN = "ui-smoke-read-token";
 const MOCK_ETAG = '"rev-1"';
 const HTTP_STATUS_OK = 200;
@@ -114,21 +116,27 @@ function startMockBackends() {
   });
 }
 
-/** Polls the dashboard health endpoint until it responds 200 or times out. */
-async function waitForHealth(baseUrl) {
+/** Polls /readyz and /api/status until the dashboard finishes its initial sync. */
+async function waitForReady(baseUrl) {
   const deadline = Date.now() + READY_TIMEOUT_MS;
   while (Date.now() < deadline) {
     try {
-      const response = await fetch(`${baseUrl}${HEALTHZ_PATH}`);
-      if (response.ok) {
-        return;
+      const ready = await fetch(`${baseUrl}${READYZ_PATH}`);
+      if (ready.ok) {
+        const statusResponse = await fetch(`${baseUrl}${API_STATUS_PATH}`);
+        if (statusResponse.ok) {
+          const payload = await statusResponse.json();
+          if (Array.isArray(payload.hosts) && payload.hosts.length > 0) {
+            return;
+          }
+        }
       }
     } catch {
       // Server is still starting.
     }
     await new Promise((resolve) => setTimeout(resolve, READY_POLL_MS));
   }
-  throw new Error(`otti-dashboard did not become healthy at ${baseUrl}${HEALTHZ_PATH}`);
+  throw new Error(`otti-dashboard did not populate status at ${baseUrl}${API_STATUS_PATH}`);
 }
 
 /** Verifies status view and Cytoscape graph view render cleanly in one color scheme. */
@@ -203,6 +211,7 @@ async function runSmoke() {
         DASHBOARD_OTTI_READ_TOKEN: MOCK_READ_TOKEN,
         DASHBOARD_PROMETHEUS_URL: mockUrl,
         DASHBOARD_GRAFANA_URL: mockUrl,
+        DASHBOARD_REFRESH_SECONDS: FAST_REFRESH_SECONDS,
       },
       stdio: ["ignore", "pipe", "pipe"],
     });
@@ -210,7 +219,7 @@ async function runSmoke() {
       stderrLog += chunk.toString();
     });
 
-    await waitForHealth(dashboardUrl);
+    await waitForReady(dashboardUrl);
     browser = await chromium.launch();
     for (const colorScheme of COLOR_SCHEMES) {
       await verifyDashboardScheme(browser, dashboardUrl, colorScheme);
